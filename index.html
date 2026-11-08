@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>（5章体験型）DNSとIPアドレス案内所 〜数字暗記地獄とサブネット仕切り職人〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=cyber_2.0">
+</head>
+<body>
+
+  <!-- 背景デコレーション -->
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <!-- 紙吹雪レイヤー -->
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-card">
+        <div class="title-top-row">
+          <div class="title-badge">高校情報I・第5章「DNS・IPアドレス・サブネット・ポート番号」体験ラボ</div>
+          <button id="btn-title-bgm" class="btn-bgm-pill" type="button" onclick="toggleBgm()">🔇 BGM: OFF</button>
+        </div>
+
+        <h1 class="main-title">
+          <span class="u-title-chunk">📞 DNSと</span><span class="u-title-chunk">IPアドレス案内所 🪚</span>
+          <span class="sub-title">
+            <span class="u-title-chunk">〜数字暗記地獄と</span><span class="u-title-chunk">サブネット仕切り職人〜</span>
+          </span>
+        </h1>
+
+        <div class="hero-stage">
+          <!-- 左キャラ：DNS案内嬢ナビィ -->
+          <div class="hero-char-box dns-side">
+            <div class="char-tag tag-dns">📞 DNS電話帳・案内嬢ナビィ</div>
+            <img src="dns_cat.png" alt="案内嬢ナビィ" class="char-illust">
+            <p class="char-quote">「人間が覚えやすいドメイン名（neko-cafe.jp）を、コンピュータ用のIPアドレス（203.0.113.45）に一瞬で変換するニャ！」</p>
+          </div>
+
+          <!-- 中央VSパネル -->
+          <div class="hero-vs-center">
+            <div class="vs-emblem">LAB</div>
+            <div class="key-legend-mini">
+              <div class="legend-chip chip-dns">📞 DNS：ドメイン名 ⇄ IP変換</div>
+              <div class="legend-chip chip-ip">🔢 IPv4(32bit) ➔ IPv6(128bit)</div>
+              <div class="legend-chip chip-sub">🪚 サブネット：ネットワーク部｜ホスト部</div>
+              <div class="legend-chip chip-port">🚪 ポート番号：アプリの部屋番号</div>
+            </div>
+          </div>
+
+          <!-- 右キャラ：サブネット仕切り職人マスク親方 -->
+          <div class="hero-char-box subnet-side">
+            <div class="char-tag tag-subnet">🪚 サブネット仕切り職人・マスク親方</div>
+            <img src="subnet_cat.png" alt="マスク親方" class="char-illust">
+            <p class="char-quote">「サブネットマスクの仕切り板で『町名（ネットワーク部）』と『番地（ホスト部）』をピシッと分けるぜニャ！」</p>
+          </div>
+        </div>
+
+        <div class="mission-grid">
+          <div class="mission-step-card">
+            <span class="m-badge">STEP 1</span>
+            <strong>📞 DNSとドメイン名</strong>
+            <span class="m-sub">数字暗記地獄からの脱出</span>
+          </div>
+          <div class="mission-step-card">
+            <span class="m-badge">STEP 2</span>
+            <strong>🔢 IPv4とIPv6</strong>
+            <span class="m-sub">32ビット枯渇と128ビット</span>
+          </div>
+          <div class="mission-step-card">
+            <span class="m-badge">STEP 3</span>
+            <strong>🪚 サブネットマスク</strong>
+            <span class="m-sub">仕切り板＆AND演算判定</span>
+          </div>
+          <div class="mission-step-card">
+            <span class="m-badge">STEP 4</span>
+            <strong>🛂 NAPT変換ゲート</strong>
+            <span class="m-sub">プライベートIP⇄グローバルIP</span>
+          </div>
+          <div class="mission-step-card">
+            <span class="m-badge">STEP 5</span>
+            <strong>🚪 ポート番号振り分け</strong>
+            <span class="m-sub">建物の住所と「部屋番号」</span>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-start-game" class="btn-primary btn-xl pulse-guide" type="button" onclick="startGame()">
+            📞 アドレス案内所を起動する！（実験スタート）
+          </button>
+          <button id="btn-open-manual-title" class="btn-secondary" type="button" onclick="openReviewModal()">
+            📖 1分図解マニュアル
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. メイン実験画面 ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- トップバー -->
+      <header class="top-bar">
+        <div class="brand-pill">
+          <span class="brand-icon">📞</span>
+          <span class="brand-text">DNS＆IPアドレス案内ラボ</span>
+        </div>
+
+        <!-- クリックでいつでも移動できるSTEPピル -->
+        <nav class="step-nav" id="step-nav" aria-label="学習ステップ選択">
+          <button type="button" class="step-pill active" data-step="0" onclick="jumpToStep(0)">STEP 1 DNS</button>
+          <button type="button" class="step-pill" data-step="1" onclick="jumpToStep(1)">STEP 2 IPv4/v6</button>
+          <button type="button" class="step-pill" data-step="2" onclick="jumpToStep(2)">STEP 3 サブネット</button>
+          <button type="button" class="step-pill" data-step="3" onclick="jumpToStep(3)">STEP 4 NAPT</button>
+          <button type="button" class="step-pill" data-step="4" onclick="jumpToStep(4)">STEP 5 ポート番号</button>
+        </nav>
+
+        <div class="top-stats">
+          <div class="stat-chip">🏆 <strong id="score-val">100</strong></div>
+          <div class="stat-chip stat-miss">💥 MISS: <strong id="miss-val">0</strong></div>
+          <button type="button" class="btn-mini" onclick="openReviewModal()">📖 図解</button>
+          <button type="button" id="btn-game-bgm" class="btn-mini" onclick="toggleBgm()">🔇 BGM: OFF</button>
+          <button type="button" class="btn-mini" onclick="backToTitle()">🏠 タイトル</button>
+        </div>
+      </header>
+
+      <!-- メイン2カラムレイアウト -->
+      <div class="game-layout">
+        <!-- 左カラム：ナビゲーター＆重要ポイント -->
+        <aside class="left-panel">
+          <!-- SNSチャット風キャラクターガイド -->
+          <div class="card guide-card" id="guide-card" data-emotion="normal">
+            <div class="guide-header">
+              <div class="avatar-wrap" id="avatar-wrap">
+                <img id="guide-avatar" src="dns_cat.png" alt="ナビゲーター" class="speaker-avatar">
+              </div>
+              <div class="speaker-meta">
+                <span class="speaker-role" id="speaker-role">📞 案内嬢ナビィ</span>
+                <span class="emotion-badge" id="emotion-badge">💡 実験ナビ</span>
+              </div>
+            </div>
+
+            <div class="chat-bubble" id="guide-msg">
+              読み込み中ニャ…
+            </div>
+
+            <!-- 折りたたみヒント -->
+            <details class="hint-accordion" id="hint-accordion">
+              <summary>💡 ヒントを見る</summary>
+              <div class="hint-body" id="hint-text">
+                ヒントがここに表示されます。
+              </div>
+            </details>
+          </div>
+
+          <!-- テスト要点カード -->
+          <div class="card keypoint-card">
+            <div class="card-title-row">
+              <span class="card-badge">📌 テスト最頻出ルール</span>
+              <span class="step-tag-mini" id="keypoint-step-tag">STEP 1</span>
+            </div>
+            <h3 class="keypoint-heading" id="keypoint-title">DNSと名前解決の要点</h3>
+            <div class="keypoint-body" id="keypoint-body">
+              <!-- JSで動的描画 -->
+            </div>
+          </div>
+
+          <!-- 住所の階層コンパス（現在のステップ連動ピル） -->
+          <div class="card compass-step-card" id="compass-card">
+            <div class="card-title-row">
+              <span class="card-badge">🏠 ネットの住所コンパス</span>
+              <span class="step-tag-mini" id="compass-step-label">STEP 1</span>
+            </div>
+            <div class="compass-current-view" id="compass-current-view">
+              <!-- JSで現在のステップに応じた1行コンパスを表示 -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- 右カラム：統合アドレスラボステージ＆アクション操作バー -->
+        <main class="right-panel">
+          <!-- ステップミッションバナー -->
+          <div class="mission-banner">
+            <div class="mission-banner-left">
+              <span class="banner-step-badge" id="banner-step-badge">STEP 1 / 5</span>
+              <h2 class="banner-title" id="banner-title">もし「DNS」がなかったら？（名前解決）</h2>
+            </div>
+            <div class="mission-goal-pill" id="banner-goal">
+              🎯 ドメイン名をIPアドレスに変換しよう！
+            </div>
+          </div>
+
+          <!-- メイン統合ラボステージ（3ゾーン一体化） -->
+          <div class="crypto-street main-lab-stage" id="crypto-street">
+            <!-- 左ゾーン：送信元端末 -->
+            <div class="street-zone zone-sender" id="zone-sender">
+              <div class="zone-header">
+                <span class="zone-role-badge role-sender" id="sender-role-badge">💻 自分の端末</span>
+                <strong class="zone-name" id="sender-name">スマホ・クライアントPC</strong>
+              </div>
+              <div class="zone-desk">
+                <div class="data-box-card" id="sender-box">
+                  <div class="fx-burst" id="sender-fx"></div>
+                  <div class="box-icon" id="sender-box-icon">📱</div>
+                  <div class="box-info">
+                    <div class="box-state-tag" id="sender-box-tag">アクセス準備</div>
+                    <div class="box-content-text" id="sender-box-text">宛先：neko-cafe.jp</div>
+                  </div>
+                </div>
+                <div class="keyring-section">
+                  <div class="keyring-title">🏷️ 自分のアドレス設定</div>
+                  <div class="keyring-list" id="sender-keys"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 中央ゾーン：核心インタラクティブ装置＆案内所 -->
+            <div class="street-zone zone-network zone-interactive-core" id="zone-network">
+              <div class="zone-header network-header">
+                <span class="zone-role-badge role-network" id="network-role-badge">🌐 案内所・実験ステージ</span>
+                <span class="packet-tag-mini" id="packet-tag-mini">📦 荷札: 宛先IP未定</span>
+              </div>
+
+              <!-- ステップ連動メイン体験ウィジェット（中央埋め込み） -->
+              <div class="core-widget-slot" id="core-widget-slot">
+                <!-- JSでURLパズル、8bitスイッチ、サブネット仕切り板、NAPT表、ポート扉を直接描画 -->
+              </div>
+
+              <!-- 通信ライン＆パケットアニメーション -->
+              <div class="wire-stage" id="wire-stage">
+                <div class="wire-line"></div>
+                <div class="wire-direction-label" id="wire-label">下のボタンで通信実験しよう</div>
+                <div class="wire-packet" id="wire-packet">
+                  <span class="packet-emoji" id="packet-emoji">📦</span>
+                  <span class="packet-caption" id="packet-caption">待機中</span>
+                </div>
+              </div>
+
+              <!-- キャラクター対話ストリップ -->
+              <div class="thief-lair mini-lair" id="thief-lair" data-thief-state="watching">
+                <div class="fx-burst" id="thief-fx"></div>
+                <div class="thief-avatar-col">
+                  <img id="center-mini-avatar" src="dns_cat.png" alt="案内所スタッフ" class="thief-mini-avatar">
+                  <span class="thief-status-badge" id="thief-status-badge">📞 待機中</span>
+                </div>
+                <div class="thief-info-col">
+                  <div class="thief-speech" id="thief-speech">
+                    「ドメイン名からIPアドレスを調べる『名前解決』はお任せニャ！」
+                  </div>
+                  <div class="thief-loot-bar">
+                    <span class="loot-label">📋 処理結果:</span>
+                    <div class="loot-items" id="thief-loot">
+                      <span class="loot-empty">待機中</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右ゾーン：宛先サーバ・機器 -->
+            <div class="street-zone zone-receiver" id="zone-receiver">
+              <div class="zone-header">
+                <span class="zone-role-badge role-receiver" id="receiver-role-badge">🏢 宛先サーバ</span>
+                <strong class="zone-name" id="receiver-name">ねこカフェ公式Webサーバ</strong>
+              </div>
+              <div class="zone-desk">
+                <div class="data-box-card" id="receiver-box">
+                  <div class="fx-burst" id="receiver-fx"></div>
+                  <div class="box-icon" id="receiver-box-icon">🍰</div>
+                  <div class="box-info">
+                    <div class="box-state-tag" id="receiver-box-tag">接続待ち</div>
+                    <div class="box-content-text" id="receiver-box-text">IP: 203.0.113.45</div>
+                  </div>
+                </div>
+                <div class="keyring-section">
+                  <div class="keyring-title">🏷️ 宛先のアドレス情報</div>
+                  <div class="keyring-list" id="receiver-keys"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- アクション操作バー（ワナ実験・手順①・手順②クリア専用） -->
+          <div class="action-control-bar" id="action-control-bar">
+            <!-- JSで各STEPの操作ボタンのみをシンプル描画 -->
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== 3. オールクリア＆総まとめ画面 ==================== -->
+    <section id="screen-clear" class="screen">
+      <div class="clear-card">
+        <div class="clear-header-badge">🎉 CONGRATULATIONS! 全5ステップ完全制覇 🎉</div>
+        <h2 class="clear-title">
+          <span class="u-title-chunk">📞 DNSとIPアドレス案内所の</span><span class="u-title-chunk">全ミッションを</span><span class="u-title-chunk">制覇したニャ！ 🪚</span>
+        </h2>
+
+        <div class="clear-score-banner">
+          <div class="score-box">
+            <span class="score-label">総合スコア</span>
+            <strong class="score-big" id="clear-score">100点</strong>
+          </div>
+          <div class="score-box">
+            <span class="score-label">認定ランク</span>
+            <strong class="rank-big" id="clear-rank">Sランク：特級ネットワーク案内マイスター👑</strong>
+          </div>
+          <div class="score-box">
+            <span class="score-label">ワナ実験・ミス</span>
+            <strong class="miss-big" id="clear-miss">0回</strong>
+          </div>
+        </div>
+
+        <!-- Google Classroom 提出用あいことばボックス -->
+        <div class="keyword-box">
+          <div class="keyword-title">🎓 Google Classroom 提出用「あいことば」</div>
+          <div class="keyword-row">
+            <code id="classroom-keyword" class="keyword-code">ドメインは電話帳でサブネットは町内の仕切りニャ</code>
+            <button type="button" id="btn-copy-keyword" class="btn-copy" onclick="copyKeyword()">📋 ワンクリックでコピー</button>
+          </div>
+          <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
+        </div>
+
+        <!-- テスト直前！5大アドレス＆名前解決 完全比較表 -->
+        <div class="summary-table-wrap">
+          <h3 class="summary-heading">📊 テスト直前！DNS・IPアドレス・サブネット・ポート番号 ひと目比較表</h3>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>用語・仕組み</th>
+                <th>役割（たとえ）</th>
+                <th>具体例・数値</th>
+                <th>テスト最頻出ポイント</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>📞 DNS（ドメインネームシステム）</strong></td>
+                <td>ネットの電話帳<br>（名前解決）</td>
+                <td><code>neko-cafe.jp</code> ⇄ <code>203.0.113.45</code></td>
+                <td>人間向けの<strong>ドメイン名</strong>とコンピュータ向けの<strong>IPアドレス</strong>を相互変換する</td>
+              </tr>
+              <tr>
+                <td><strong>🔢 IPv4 と IPv6</strong></td>
+                <td>インターネット上の住所</td>
+                <td>IPv4：<strong>32ビット</strong>（約43億個）<br>IPv6：<strong>128ビット</strong>（約340澗個）</td>
+                <td>IPv4は8ビット×4個（0〜255）。枯渇対策として<strong>128ビットのIPv6</strong>へ移行が進む</td>
+              </tr>
+              <tr>
+                <td><strong>🪚 サブネットマスク</strong></td>
+                <td>町名と番地の仕切り板</td>
+                <td><code>255.255.255.0</code>（<code>/24</code>）<br>＝先頭24ビットがネットワーク部</td>
+                <td>IPと<strong>AND演算（論理積）</strong>してネットワークアドレスを求める。ホスト部全0と全1は機器に割り当て不可（<code>256-2=254台</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>🛂 プライベートIPとNAPT</strong></td>
+                <td>内線番号 ⇄ 外線代表番号</td>
+                <td>プライベート：<code>192.168.x.x</code> 等<br>ルータで<strong>グローバルIP</strong>へ変換</td>
+                <td><strong>NAPT（IPマスカレード）</strong>により、1つのグローバルIPで複数端末が同時にネット接続できる</td>
+              </tr>
+              <tr>
+                <td><strong>🚪 ポート番号</strong></td>
+                <td>マンションの「部屋番号」<br>（アプリの窓口）</td>
+                <td>Web：<code>80(HTTP)</code> / <code>443(HTTPS)</code><br>メール：<code>25(SMTP)</code> / <code>110(POP3)</code><br>DNS：<code>53</code></td>
+                <td>IPアドレスでコンピュータ（建物）を特定し、<strong>ポート番号で通信するアプリケーション（部屋）を特定</strong>する</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- いつでも復習・再挑戦ボタン群 -->
+        <div class="clear-replay-section">
+          <div class="replay-buttons">
+            <button type="button" class="btn-secondary" onclick="jumpToStepFromClear(0)">STEP 1 DNS</button>
+            <button type="button" class="btn-secondary" onclick="jumpToStepFromClear(1)">STEP 2 IPv4/IPv6</button>
+            <button type="button" class="btn-secondary" onclick="jumpToStepFromClear(2)">STEP 3 サブネット</button>
+            <button type="button" class="btn-secondary" onclick="jumpToStepFromClear(3)">STEP 4 NAPT変換</button>
+            <button type="button" class="btn-secondary" onclick="jumpToStepFromClear(4)">STEP 5 ポート番号</button>
+            <button type="button" class="btn-primary" onclick="backToTitle()">🏠 タイトルへ戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 4. ステップ確認クイズモーダル ==================== -->
+  <div id="stage-overlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card quiz-modal-card">
+      <div class="quiz-badge" id="quiz-badge">📝 STEP 1 理解度チェック</div>
+      <h3 class="quiz-title" id="quiz-title">実験クリア！1問チェックニャ！</h3>
+      <p class="quiz-question" id="quiz-question">問題文がここに入ります</p>
+
+      <div class="quiz-options" id="quiz-options">
+        <!-- JSで4択ボタン生成 -->
+      </div>
+
+      <div class="quiz-feedback" id="quiz-feedback" style="display: none;">
+        <div class="feedback-header" id="feedback-header">⭕ 大正解ニャ！</div>
+        <p class="feedback-exp" id="feedback-exp">解説文</p>
+        <button type="button" id="btn-next-step" class="btn-primary pulse-guide" onclick="proceedAfterQuiz()">
+          次のステップへ進む ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 1分図解マニュアルモーダル ==================== -->
+  <div id="reviewModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card manual-modal-card">
+      <div class="manual-header">
+        <h3>📖 1分でわかる「DNS・IPアドレス・サブネット・ポート」図解シート</h3>
+        <button type="button" class="btn-close-modal" onclick="closeReviewModal()">✕ 閉じる</button>
+      </div>
+      <div class="manual-body">
+        <div class="manual-grid">
+          <div class="manual-item">
+            <h4>1️⃣ DNS（名前解決）とは？</h4>
+            <p>コンピュータは <code>203.0.113.45</code> のような数字（IPアドレス）でしか通信できません。人間が覚えやすい <code>neko-cafe.jp</code>（ドメイン名）からIPアドレスを調べる電話帳の仕組みが<strong>DNS</strong>です。</p>
+          </div>
+          <div class="manual-item">
+            <h4>2️⃣ IPv4（32bit）と IPv6（128bit）</h4>
+            <p>IPv4は8ビット×4個＝<strong>32ビット（約43億個）</strong>で、1区切りは <code>0〜255</code> です。世界中のスマホ増加によるアドレス枯渇を防ぐため、<strong>128ビットのIPv6</strong>が導入されています。</p>
+          </div>
+          <div class="manual-item">
+            <h4>3️⃣ サブネットマスクとAND演算</h4>
+            <p>IPアドレスを「<strong>ネットワーク部（町名）</strong>」と「<strong>ホスト部（番地）</strong>」に分ける仕切り板です。ホスト部が全て0（ネットワークアドレス）と全て1（ブロードキャストアドレス）の2つは機器に使えません。</p>
+          </div>
+          <div class="manual-item">
+            <h4>4️⃣ NAPT変換とポート番号</h4>
+            <p>家庭内の<strong>プライベートIP</strong>をルータで<strong>グローバルIP</strong>に変換する技術が<strong>NAPT</strong>です。また、IPが「建物の住所」なら、Web(443)やメール(25)など「アプリの部屋番号」が<strong>ポート番号</strong>です。</p>
+          </div>
+        </div>
+      </div>
+      <div class="manual-footer">
+        <button type="button" class="btn-primary" onclick="closeReviewModal()">実験ラボに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 特大二重丸・朱肉スタンプ演出 -->
+  <div id="hankostamp" class="hanko-stamp" aria-hidden="true">
+    <div class="hanko-inner">
+      <span class="hanko-top">案内承認</span>
+      <span class="hanko-main">大正解</span>
+      <span class="hanko-sub">IPアドレス局</span>
+    </div>
+  </div>
+
+  <!-- フッター（厳守ルール：BGM: 魔王魂 のみ） -->
+  <footer class="app-footer">BGM: 魔王魂</footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
+
