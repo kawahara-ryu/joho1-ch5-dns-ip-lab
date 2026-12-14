@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./lego-base.css">
+  <link rel="stylesheet" href="./lego-pixel-world.css">
   <link rel="stylesheet" href="style.css?v=cyber_2.0">
   <link rel="stylesheet" href="./lego-suite.css">
 </head>
@@ -134,6 +135,34 @@
         </div>
       </header>
 
+      <!-- NW通信五諸島 16-bit オーバーワールドマップ＆HUD -->
+      <div class="lpw-map-stage" style="margin-bottom: 12px;">
+        <div class="lpw-canvas-wrap">
+          <canvas id="dns-world-canvas" class="lpw-canvas" width="668" height="228" aria-label="16-bit NW通信五諸島マップ"></canvas>
+        </div>
+        <div class="lpw-bottom-hud">
+          <div class="lpw-hud-main">
+            <div class="lpw-hud-world">
+              <span class="lpw-hud-wname" id="dns-hud-wname">NW ARCHIPELAGO // STEP 1: DNS</span>
+              <span class="lpw-hud-star" id="dns-hud-clear">★ 0 / 5 諸島踏破</span>
+            </div>
+            <div class="lpw-hud-meter">
+              <span class="lpw-hud-diamonds" id="dns-hud-diamonds">◆◇◇◇◇ STEP 1/5</span>
+              <span class="lpw-hud-score" id="dns-hud-proto">DNS: PORT 53</span>
+            </div>
+            <div class="lpw-hud-right-meta">
+              <span class="lpw-hud-coin" id="dns-hud-score">SCORE 100</span>
+              <span class="lpw-hud-sub" id="dns-hud-miss">MISS 0</span>
+            </div>
+          </div>
+          <div class="lpw-hud-slots">
+            <div class="lpw-hud-slot" id="dns-slot-1"><span>📞</span><small>DNS</small></div>
+            <div class="lpw-hud-slot" id="dns-slot-2"><span>🪚</span><small>SUB</small></div>
+            <div class="lpw-hud-slot" id="dns-slot-3"><span>🚪</span><small>PORT</small></div>
+          </div>
+        </div>
+      </div>
+
       <!-- メイン2カラムレイアウト -->
       <div class="game-layout">
         <!-- 左カラム：ナビゲーター＆重要ポイント -->
@@ -184,6 +213,18 @@
             <div class="compass-current-view" id="compass-current-view">
               <!-- JSで現在のステップに応じた1行コンパスを表示 -->
             </div>
+          </div>
+
+          <!-- インライン相棒カード -->
+          <div class="lpw-partner-card">
+            <div class="lpw-partner-lcd" title="クリックでなでる">
+              <canvas id="dns-partner-cv" width="38" height="38"></canvas>
+            </div>
+            <div class="lpw-partner-meta">
+              <div class="lpw-partner-name">🐧 相棒：案内人チルペンギン</div>
+              <div class="lpw-partner-sub" id="dns-partner-sub">Lv.1 ♥ 0</div>
+            </div>
+            <button type="button" class="lpw-pet-btn" id="dns-partner-pet">♥ なでる</button>
           </div>
         </aside>
 
@@ -322,8 +363,11 @@
         </div>
 
         <!-- Google Classroom 提出用あいことばボックス -->
-        <div class="keyword-box">
-          <div class="keyword-title">🎓 Google Classroom 提出用「あいことば」</div>
+        <div class="keyword-box lpw-sfc-clear-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="lpw-hanko-seal" aria-hidden="true">案内<br>皆伝</span>
+            <div class="keyword-title" style="margin:0;">🎓 Google Classroom 提出用「あいことば」</div>
+          </div>
           <div class="keyword-row">
             <code id="classroom-keyword" class="keyword-code">ドメインは電話帳でサブネットは町内の仕切りニャ</code>
             <button type="button" id="btn-copy-keyword" class="btn-copy" onclick="copyKeyword()">📋 ワンクリックでコピー</button>
@@ -462,6 +506,7 @@
 
   <script src="./lego-audio.js"></script>
   <script src="./lego-ui.js"></script>
+  <script src="./lego-pixel-world.js"></script>
   <script src="main.js"></script>
   <script src="./lego-suite.js"></script>
   <script src="./suite_exam.js"></script>

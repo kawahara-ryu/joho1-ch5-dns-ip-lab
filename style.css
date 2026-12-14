@@ -1,5 +1,13 @@
 @charset "UTF-8";
 
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
 :root {
   /* サイバー空間・ダークネイビー基調トークン */
   --bg-deep-space: #070B14;
@@ -82,6 +90,12 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+}
+
+.left-panel .card {
+  background: linear-gradient(180deg, #132352 0%, #09112A 100%) !important;
+  border: 2px solid #FACC15 !important;
+  box-shadow: inset 0 0 0 2px #050914, inset 0 0 0 3px rgba(250, 204, 21, 0.32), 0 10px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
 .bg-pattern {
@@ -602,7 +616,7 @@ body {
 
 .game-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -611,6 +625,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card {
@@ -820,11 +836,15 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mission-banner {
   background: linear-gradient(90deg, rgba(0, 240, 255, 0.2) 0%, rgba(14, 25, 52, 0.95) 100%);
   border: 1.5px solid var(--cyber-cyan);
+  flex-wrap: wrap;
+  gap: 8px;
   border-radius: 12px;
   padding: 10px 16px;
   box-shadow: 0 0 25px rgba(0, 240, 255, 0.25), inset 0 1px 0 rgba(0, 240, 255, 0.4);
@@ -885,9 +905,17 @@ body {
 
 .crypto-street {
   display: grid;
-  grid-template-columns: 230px 1fr 230px;
-  gap: 12px;
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(170px, 210px);
+  gap: 10px;
   align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.street-zone {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .zone-interactive-core {
@@ -924,8 +952,10 @@ body {
 
 .zone-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   margin-bottom: 10px;
   padding-bottom: 6px;
   border-bottom: 1px dashed rgba(0, 240, 255, 0.25);
@@ -1460,7 +1490,9 @@ body {
   border-radius: 999px;
   padding: 2px 8px;
   color: var(--cyber-cyan);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  word-break: break-word;
 }
 
 .url-anatomy-bar {
@@ -1716,16 +1748,18 @@ body {
 
 /* 特大二重丸・朱肉ハンコ演出 */
 .hanko-stamp {
+  display: none;
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(2.4) rotate(-14deg);
+  transform: translate(-50%, -50%) scale(1.2) rotate(-14deg);
   opacity: 0;
   pointer-events: none;
   z-index: 1200;
   transition: transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.2s;
 }
 .hanko-stamp.show {
+  display: block;
   transform: translate(-50%, -50%) scale(1) rotate(-14deg);
   opacity: 0.95;
 }
@@ -1764,8 +1798,9 @@ body {
 }
 
 @media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .hero-stage, .game-layout, .crypto-street, .port-doors-grid, .manual-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mission-grid {
     grid-template-columns: repeat(2, 1fr);

@@ -415,6 +415,7 @@ function updateStatsUI() {
     btn.classList.toggle('active', idx === state.currentStep);
     btn.classList.toggle('done', state.completedSteps[idx]);
   });
+  if (typeof syncDnsWorldMap === 'function') syncDnsWorldMap();
 }
 
 function recordTrapPenalty() {
@@ -462,6 +463,7 @@ function triggerPacketAnim(emoji, caption, animClass, wireText) {
     void pkt.offsetWidth;
     if (animClass) pkt.classList.add(animClass);
   }
+  if (typeof pulseDnsPacketOnWorld === 'function') pulseDnsPacketOnWorld(caption || 'PKT');
 }
 
 // ---------- ステップ読み込み ----------
@@ -1617,7 +1619,135 @@ function launchConfetti() {
   }, 4500);
 }
 
+// ---------- 16-bit NW通信五諸島ワールドマップ連携 ----------
+let dnsWorldMap = null;
+let dnsPartner = null;
+
+const DNS_ISLAND_NODES = [
+  { id: 0, num: 1, col: 1, row: 2, sprite: 'tower', label: 'DNS塔', proto: 'DNS: PORT 53', wname: 'ISLAND 1 // DNS名前解決' },
+  { id: 1, num: 2, col: 4, row: 3, sprite: 'house', label: 'IPv4/6島', proto: 'IPv4 32b / v6 128b', wname: 'ISLAND 2 // IPアドレス階層' },
+  { id: 2, num: 3, col: 7, row: 2, sprite: 'torii', label: '仕切関所', proto: 'SUBNET AND演算', wname: 'ISLAND 3 // サブネットマスク' },
+  { id: 3, num: 4, col: 10, row: 3, sprite: 'office', label: 'NAPT港', proto: 'PRIVATE ⇄ GLOBAL', wname: 'ISLAND 4 // NAPT変換ゲート' },
+  { id: 4, num: 5, col: 14, row: 2, sprite: 'castle', label: 'ポート城', proto: 'HTTPS:443 / HTTP:80', wname: 'ISLAND 5 // ポート番号城' }
+];
+
+function syncDnsWorldMap() {
+  const s = state.currentStep || 0;
+  const cur = DNS_ISLAND_NODES[s] || DNS_ISLAND_NODES[0];
+  const clearedCount = (state.completedSteps || []).filter(Boolean).length;
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('dns-hud-wname', cur.wname);
+  setTxt('dns-hud-clear', `★ ${clearedCount} / 5 諸島踏破`);
+  setTxt('dns-hud-diamonds', '◆'.repeat(s + 1) + '◇'.repeat(4 - s) + ` STEP ${s + 1}/5`);
+  setTxt('dns-hud-proto', cur.proto);
+  setTxt('dns-hud-score', `SCORE ${state.score}`);
+  setTxt('dns-hud-miss', `MISS ${state.missCount}`);
+
+  const s1 = document.getElementById('dns-slot-1');
+  const s2 = document.getElementById('dns-slot-2');
+  const s3 = document.getElementById('dns-slot-3');
+  if (s1) s1.classList.toggle('lit', Boolean(state.completedSteps && state.completedSteps[0]));
+  if (s2) s2.classList.toggle('lit', Boolean(state.completedSteps && state.completedSteps[2]));
+  if (s3) s3.classList.toggle('lit', Boolean(state.completedSteps && state.completedSteps[4]));
+
+  if (!dnsWorldMap) return;
+  const nodes = DNS_ISLAND_NODES.map((n, idx) => {
+    let status = 'open';
+    if (state.completedSteps && state.completedSteps[idx]) status = 'clear';
+    else if (idx === s) status = 'next';
+    return {
+      id: n.id,
+      num: n.num,
+      col: n.col,
+      row: n.row,
+      status,
+      selected: idx === s,
+      label: n.label
+    };
+  });
+
+  dnsWorldMap.setConfig({
+    nodes,
+    preserveActors: true,
+    bannerText: `${cur.wname} — 島アイコン(1〜5)タップで切替`
+  });
+  dnsWorldMap.setActorTarget('penGuide', cur.col, Math.min(4, cur.row + 1));
+  dnsWorldMap.setActorTarget('pktFly', Math.min(15, cur.col + 1), cur.row);
+}
+
+function pulseDnsPacketOnWorld(label) {
+  if (!dnsWorldMap) return;
+  const s = state.currentStep || 0;
+  const cur = DNS_ISLAND_NODES[s] || DNS_ISLAND_NODES[0];
+  dnsWorldMap.setActorTarget('pktFly', Math.min(15, cur.col + 1), cur.row);
+  dnsWorldMap.triggerEffect(cur.col, cur.row, '#22D3EE', `📡 ${String(label).slice(0, 10)}`);
+}
+
+function initDnsWorldUI() {
+  if (!window.LegoPixelWorld) return;
+  const NW_GRID = [
+    '~~~~~~~~~~~~~~~~',
+    '~~..~~~..~~~..~~',
+    '~.---+----+---+-',
+    '~~..-+----+---~~',
+    '~~~~~~~..~~~~~~~'
+  ];
+  const DECOS = [
+    { col: 2, row: 2, sprite: 'tower' },
+    { col: 5, row: 3, sprite: 'house' },
+    { col: 8, row: 2, sprite: 'torii' },
+    { col: 11, row: 3, sprite: 'office' },
+    { col: 15, row: 2, sprite: 'castle' }
+  ];
+  const STREAMS = [
+    { fromCol: 1, fromRow: 2, toCol: 4, toRow: 3, color: '#22D3EE' },
+    { fromCol: 4, fromRow: 3, toCol: 7, toRow: 2, color: '#FACC15' },
+    { fromCol: 7, fromRow: 2, toCol: 10, toRow: 3, color: '#22D3EE' },
+    { fromCol: 10, fromRow: 3, toCol: 14, toRow: 2, color: '#A3E635' }
+  ];
+
+  if (!dnsWorldMap) {
+    dnsWorldMap = LegoPixelWorld.createWorldCanvas('dns-world-canvas', {
+      biome: 'network',
+      cols: 16,
+      rows: 5,
+      tile: 40,
+      frame: 14,
+      grid: NW_GRID,
+      decorations: DECOS,
+      streams: STREAMS,
+      actors: [
+        { id: 'penGuide', sprite: 'penguin', col: 1, row: 3, targetCol: 1, targetRow: 3, scale: 2, bubble: '案内!' },
+        { id: 'pktFly', sprite: 'packet', col: 2, row: 2, targetCol: 2, targetRow: 2, scale: 2 }
+      ],
+      onNodeClick: (node) => {
+        if (typeof node.id === 'number') jumpToStep(node.id);
+      }
+    });
+  }
+
+  if (!dnsPartner) {
+    dnsPartner = LegoPixelWorld.bindInlinePartner({
+      canvasId: 'dns-partner-cv',
+      petBtnId: 'dns-partner-pet',
+      msgElId: 'guide-msg',
+      subElId: 'dns-partner-sub',
+      charKey: 'penguin',
+      storageKey: 'joho1_dns_partner_hearts',
+      quotes: [
+        'DNSはネットの電話帳！ドメイン名からIPアドレスを調べるペン〜',
+        'サブネットマスクは IP と AND演算して町名(ネットワーク部)を出すペン！',
+        'なでなで助かるペン…ホスト部全0と全1の2個は端末に振れないペン！'
+      ],
+      soundGetter: () => ({ playSuccess: () => playSE('lookup'), playClick: () => playSE('click') })
+    });
+  }
+  syncDnsWorldMap();
+}
+
 // ---------- 初期化 ----------
 window.addEventListener('DOMContentLoaded', () => {
   syncBgmButtons();
+  initDnsWorldUI();
 });
